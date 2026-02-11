@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bar chart</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; padding: 24px; background: #fff; }
+    #chart { width: 100%; height: 420px; }
+  </style>
+</head>
+<body>
+  <div id="chart"></div>
+  <script src="data.js"></script>
+  <script>
+    const periods = [...new Set(data.map(d => d.period))];
+    const names = [...new Set(data.map(d => d.name))];
+    const series = names.map(name => ({
+      name,
+      type: 'bar',
+      data: periods.map(p => {
+        const row = data.find(d => d.period === p && d.name === name);
+        return row ? row.value : 0;
+      })
+    }));
+    const option = {
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      legend: { top: 0, data: names },
+      grid: { left: '3%', right: '4%', bottom: '3%', top: 40, containLabel: true },
+      xAxis: { type: 'category', data: periods, axisLabel: { interval: 0 } },
+      yAxis: { type: 'value' },
+      series
+    };
+    const chart = echarts.init(document.getElementById('chart'));
+    chart.setOption(option);
+    window.addEventListener('resize', () => chart.resize());
+  </script>
+</body>
+</html>
